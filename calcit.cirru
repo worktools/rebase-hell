@@ -673,7 +673,7 @@
                 div
                   {} $ :class-name $ str-spaced css/flex css/column
                   comp-quick-ops $ >> states :quick-ops
-                  =< nil 16
+                  space-y 16
                   div
                     {} $ :class-name $ str-spaced css/flex css/row
                     div
@@ -683,7 +683,7 @@
                           map $ fn (branch)
                             hint-fn $ Fn String $ -> respo.schema/ChildPair
                             keyed-component branch $ comp-branch branch current-branch false
-                      =< nil 4
+                      space-y 4
                       div
                         {}
                           :style $ {} $ :padding-left 4
@@ -694,7 +694,7 @@
                             .show menu-branch d!
                             , &unit
                         <> "|Remote branches" css-remote
-                      =< nil 12
+                      space-y 12
                       div $ {} $ :class-name css/expand
                       comp-footprints footprints $ decode-map-as
                         .unwrap-or (get repo :upstream) |
@@ -767,14 +767,14 @@
                 {} (:class-name css/row-middle)
                   :style $ {} $ :height 32
                 <> |Logs
-                =< 16 nil
+                space-x 16
                 button $ {} (:class-name css-button) (:inner-text |Status)
                   :on-click $ fn (e d!)
                     hint-fn $ Fn respo.schema/RespoEvent
                       Fn app.schema/EffectOp $ -> Unit
                       -> Unit
                     d! $ app.schema/EffectOp :effect/status
-                =< 16 nil
+                space-x 16
                 if
                   not $ empty? logs
                   Some $ button $ {} (:class-name css-button) (:inner-text |Clear)
@@ -798,7 +798,7 @@
                         hsl 0 0 0 $ Some 0.5
                         , :height 24
                       , nil
-                  =< 16 nil
+                  space-x 16
                   keyed->
                     {} $ :class-name css/expand
                     .map status $ fn (process)
@@ -816,7 +816,7 @@
                               (:some value) (str value)
                               (:none) |nil
                             {} $ :color $ hsl 0 0 80
-                          =< 4 nil
+                          space-x 4
                           match pid
                             (:some value)
                               Some $ comp-icon :x
@@ -830,7 +830,7 @@
                                     -> Unit
                                   d! $ app.schema/EffectOp :effect/kill-process value
                             (:none) None
-                          =< 12 nil
+                          space-x 12
                           div
                             {} $ :class-name css/expand
                             <> $ :command process
@@ -966,7 +966,7 @@
                   div ({})
                     render-button "|Rebase main" true $ Some $ app.schema/EffectOp :effect/rebase-master
                     render-button "|Force push" true $ Some $ app.schema/EffectOp :effect/force-push
-              =< nil 24
+              space-y 24
               comp-title |Editor
               div ({})
                 render-button "|code ./" false $ Some $ app.schema/EffectOp :effect/edit-with |code
@@ -991,28 +991,28 @@
                       Fn app.schema/EffectOp $ -> Unit
                       -> Unit
                     d! $ app.schema/EffectOp :effect/read-branches
-                =< 24 nil
+                space-x 24
                 button $ {} (:class-name css-button) (:inner-text |Fetch)
                   :on-click $ fn (e d!)
                     hint-fn $ Fn respo.schema/RespoEvent
                       Fn app.schema/EffectOp $ -> Unit
                       -> Unit
                     d! $ app.schema/EffectOp :effect/fetch-origin
-                =< 16 nil
+                space-x 16
                 button $ {} (:inner-text |Stash) (:class-name css-button)
                   :on-click $ fn (e d!)
                     hint-fn $ Fn respo.schema/RespoEvent
                       Fn app.schema/EffectOp $ -> Unit
                       -> Unit
                     d! $ app.schema/EffectOp :effect/stash
-                =< 16 nil
+                space-x 16
                 button $ {} (:inner-text "|Stash Apply") (:class-name css-button)
                   :on-click $ fn (e d!)
                     hint-fn $ Fn respo.schema/RespoEvent
                       Fn app.schema/EffectOp $ -> Unit
                       -> Unit
                     d! $ app.schema/EffectOp :effect/stash-apply
-                =< 16 nil
+                space-x 16
                 button $ {} (:class-name css-button) (:inner-text |Tag)
                   :on-click $ fn (e d!)
                     hint-fn $ Fn respo.schema/RespoEvent
@@ -1145,7 +1145,7 @@
             respo-ui.core :refer $ hsl
             respo-ui.core :as ui
             respo-ui.css :as css
-            respo.comp.space :refer $ =<
+            respo.comp.space :refer $ space-x space-y
             respo.core :refer $ defcomp <> >> keyed-> keyed-component keyed-element span div button pre a
             respo-alerts.core :refer $ use-prompt use-modal-menu
             feather.core :refer $ comp-icon comp-i
@@ -1170,7 +1170,7 @@
                     :on-click $ fn (e d!)
                       d! :router/change $ {} $ :name :home
                   a $ {} (:class-name css-nav-title) (:inner-text upstream) (:href git-url) (:target |_blank)
-                  =< 16 nil
+                  space-x 16
                   if (.includes? git-url |nevint)
                     Some $ a $ {} (:inner-text "|Fx⤴")
                       :style $ {} $ :font-size 13
@@ -1184,7 +1184,7 @@
                     :on-click $ fn (e d!)
                       d! :router/change $ {} $ :name :profile
                   <> $ if logged-in? |Me |Guest
-                  =< 8 nil
+                  space-x 8
                   <> count-members
           :examples $ []
           :schema $ quote $ Fn (Map StateKey Dynamic) Bool Number app.schema/Origin (-> respo.schema/Component) (:generics StateKey)
@@ -1262,7 +1262,7 @@
           :require
             respo-ui.core :refer $ hsl
             respo-ui.core :as ui
-            respo.comp.space :refer $ =<
+            respo.comp.space :refer $ space-x space-y
             respo.core :refer $ defcomp <> >> span div a
             app.config :as config
             respo-alerts.core :refer $ use-prompt
@@ -1280,11 +1280,11 @@
                 <> $ str "|Hello! " $ decode-map-as
                   .unwrap-or (get user :name) |
                   , 'String
-              =< nil 16
+              space-y 16
               div
                 {} $ :class-name css/row
                 <> |Members:
-                =< 8 nil
+                space-x 8
                 keyed->
                   {} $ :class-name css/row
                   map-list-kv members $ fn (k username)
@@ -1295,7 +1295,7 @@
                         :border-radius |16px
                         :margin "|0 4px"
                       <> username
-              =< nil 48
+              space-y 48
               div ({})
                 button
                   {} (:class-name css/button)
@@ -1309,7 +1309,7 @@
                           , :origin
                         , |?time= $ shared/now-ms
                   <> |Refresh
-                =< 8 nil
+                space-x 8
                 button
                   {} (:class-name css/button)
                     :style $ {} (:color :red) (:border-color :red)
@@ -1333,7 +1333,7 @@
             respo-ui.core :as ui
             respo-ui.css :as css
             respo.core :refer $ defcomp keyed-> keyed-element <> span div button
-            respo.comp.space :refer $ =<
+            respo.comp.space :refer $ space-x space-y
             app.config :as config
             js-ffi.browser :as browser
             js-ffi.shared :as shared
