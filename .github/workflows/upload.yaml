@@ -29,10 +29,10 @@ jobs:
         run: |
           corepack enable
           corepack prepare yarn@4.18.0 --activate
-      - uses: calcit-lang/setup-calcit@v1.5.1
+      - uses: calcit-lang/setup-calcit@v1.5.2
         with:
           tools: calcit,caps
-          caps-version: "0.1.1"
+          caps-version: "0.1.2"
           deps-file: deps.cirru
       - name: Install immutable dependencies
         run: |
@@ -49,7 +49,7 @@ jobs:
           calcit test --exclude-tag js --require-match --summary-only
           calcit --entry server --check-only --warn-dyn-method
           calcit --check-only --warn-dyn-method
-          calcit fix --workflow strict --verify --format edn
+          calcit fix --workflow strict --verify --format json | jq -e '.data.workflow.status == "passed" and .diagnostics == []'
       - name: Select frontend CDN path
         id: asset-path
         env:

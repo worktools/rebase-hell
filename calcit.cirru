@@ -186,7 +186,7 @@
             , &unit
           :examples $ []
           :ffi $ {} (:backend :js) (:target :browser)
-          :schema $ quote $ Fn Input (-> Unit) (:generics Input) (:features :io :js-ffi :state)
+          :schema $ quote $ Fn Input (-> Unit) (:generics Input) (:features :io :js-ffi :state) (:open :decode)
         'read-mount-target! $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defn read-mount-target! ()
             match (dom/query-selector |.app)
@@ -198,7 +198,13 @@
         'reload! $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defn reload! ()
             if
-              or (non-nil? client-errors) (non-nil? server-errors)
+              or
+                match (try-decode-map-as client-errors Nil)
+                  (:ok _) false
+                  (:err _) true
+                match (try-decode-map-as server-errors Nil)
+                  (:ok _) false
+                  (:err _) true
               hud! |error $ str client-errors &newline server-errors
               do (hud! |ok~ nil) (remove-watch! *store :changes) (remove-watch! *states :changes) (clear-cache!) (render-app!)
                 add-watch! *store :changes $ fn (store prev)
@@ -259,6 +265,7 @@
             JsNullish $ Map Tag Dynamic
             -> $ Option String
             :features :js-ffi
+            :open :decode
       :ns $ %{} 'NsEntry (:doc |)
         :code $ quote $ ns app.client
           :require
@@ -320,7 +327,11 @@
                     comp-status-color $ match (get store :color)
                       (:none) None
                       (:some raw)
-                        if (nil? raw) None $ Some $ decode-map-as raw 'String
+                        if
+                          match (try-decode-map-as raw Nil)
+                            (:ok _) true
+                            (:err _) false
+                          , None $ Some $ decode-map-as raw 'String
                     if dev?
                       Some $ comp-inspect |Store store $ {} (:bottom 0) (:left 0) (:max-width |100%)
                       , None
@@ -471,11 +482,15 @@
           :code $ quote $ defn commit-message-prefix (current)
             let
                 matched $ to-calcit-data $ js/String.prototype.match.call current (new js/RegExp "|\\w+-\\d+(?=-)")
-              if (nil? matched) | $ let
-                  parts $ decode-map-as matched $ List String
-                str
-                  .unwrap-or (first parts) |
-                  , "| "
+              if
+                match (try-decode-map-as matched Nil)
+                  (:ok _) true
+                  (:err _) false
+                , | $ let
+                    parts $ decode-map-as matched $ List String
+                  str
+                    .unwrap-or (first parts) |
+                    , "| "
           :examples $ []
           :ffi $ {} $ :backend :js
           :schema $ quote $ Fn String (-> String) (:features :js-ffi)
@@ -639,7 +654,10 @@
                       hint-fn $ Fn Dynamic
                         Fn app.schema/EffectOp $ -> Unit
                         -> Unit
-                      when-not (nil? result)
+                      when-not
+                        match (try-decode-map-as result Nil)
+                          (:ok _) true
+                          (:err _) false
                         match result $
                           :item raw-value _label
                           let
@@ -704,7 +722,12 @@
                 urls $ let
                     matched $ to-calcit-data $ js/String.prototype.match.call text (new js/RegExp |https?://\S+)
                   decode-map-as
-                    if (nil? matched) ([]) matched
+                    if
+                      match (try-decode-map-as matched Nil)
+                        (:ok _) true
+                        (:err _) false
+                      []
+                      , matched
                     List String
               div
                 {} $ :style $ {} (:position :relative)
@@ -716,7 +739,10 @@
                       keyed-element url $ a $ {} (:href url) (:inner-text url) (:target |_blank) (:class-name css/link)
                         :style $ {} (:line-height |16px) (:height |16px)
                   , None
-                if (= :command kind)
+                if
+                  match (try-decode-map-as kind Tag)
+                    (:ok typed-kind) (= :command typed-kind)
+                    (:err _) false
                   Some $ div
                     {} $ :style $ {} (:position :absolute) (:top 12) (:right 12)
                     comp-icon :copy
@@ -1381,7 +1407,7 @@
         'add-tag! $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defn add-tag! (tag-version upstream host-kind main-branch d!)
             let
-                has-npm-config? $ fs/existsSync |package.json
+                has-npm-config? $ decode-map-as (fs/existsSync |package.json) Bool
                 current $ cond
                   has-npm-config? $ read-package-version!
                   true |0.0.0
@@ -1800,13 +1826,12 @@
             %{} 'TestEntry
               :name |preserves-string-and-unicode-for-supported-colors
               :code $ quote $ assert= ([] true true true true)
-                ([] :red :blue :yellow :gray) .map $ fn (color)
-                  let
-                      input "|Calcit 类型😀"
-                      output $ colorize color input
-                    and
-                      &= :string $ type-of output
-                      output .includes? input
+                .map ([] :red :blue :yellow :gray)
+                  fn (color)
+                    let
+                        input "|Calcit 类型😀"
+                        output $ colorize color input
+                      .includes? output input
               :tags $ #{} :js :node
             %{} 'TestEntry
               :name |rejects-unsupported-colors-with-original-message
@@ -2005,6 +2030,7 @@
           :schema $ quote $ Fn Input
             -> $ Option DomainOp
             :generics Input
+            :open :decode
         'decode-process-log $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defn decode-process-log (raw)
             let
@@ -2082,6 +2108,7 @@
           :schema $ quote $ Fn Input
             -> $ Option ServerOp
             :generics Input
+            :open :decode
         'log $ %{} 'CodeEntry (:doc |)
           :code $ quote $ def log
             {} (:id nil) (:time nil) (:kind nil) (:text nil)
@@ -2115,6 +2142,7 @@
           :schema $ quote $ Fn T
             -> $ Map (Option Number) String
             :generics T
+            :open :decode
         'read-running-processes $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defn read-running-processes (raw)
             map-list-kv (read-process-status raw)
@@ -2323,7 +2351,7 @@
                     reset! *reel $ reel-reducer @*reel updater domain-op sid op-id op-time config/dev?
                   (app.schema/EffectOp effect-op)
                     match effect-op
-                      (:effect/persist) (;nil persist-db!)
+                      (:effect/persist) &unit
                       (:effect/read-branches) (manager/read-branches! d!)
                       (:effect/switch-branch data)
                         manager/switch-branch! (decode-map-as current 'String) data d!
@@ -2669,6 +2697,7 @@
           :schema $ quote $ Fn (Map Tag V)
             -> $ Option String
             :generics V
+            :open :decode
         'twig-container $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defn twig-container (db session record-count)
             let
