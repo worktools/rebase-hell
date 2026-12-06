@@ -115,7 +115,7 @@
         'main! $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defn main! ()
             println "|Running mode:" $ if config/dev? |dev |release
-            if config/dev? $ load-console-formatter!
+            if config/dev? $ calcit.js/load-console-formatter!
             render-app!
             connect!
             add-watch! *store :changes $ fn (s p)
@@ -141,7 +141,7 @@
                   old-upstream $ store-upstream old-store
                 when (not= new-upstream old-upstream)
                   println "|switching to" $ .unwrap-or new-upstream |
-                  set! js/document.title $ if (js-nullish? new-store) "|(offline)" $ .unwrap-or new-upstream |
+                  calcit.js/set! js/document.title $ if (js-nullish? new-store) "|(offline)" $ .unwrap-or new-upstream |
               , &unit
             on-page-touch $ fn ()
               hint-fn $ Fn (-> Unit) (:features :js-ffi)
@@ -481,7 +481,7 @@
         'commit-message-prefix $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defn commit-message-prefix (current)
             let
-                matched $ to-calcit-data $ js/String.prototype.match.call current (new js/RegExp "|\\w+-\\d+(?=-)")
+                matched $ calcit.js/to-calcit-data $ js/String.prototype.match.call current (calcit.js/new js/RegExp "|\\w+-\\d+(?=-)")
               if
                 match (try-decode-map-as matched Nil)
                   (:ok _) true
@@ -720,7 +720,7 @@
                   , 'String
                 kind $ .unwrap-or (get log :kind) :unknown
                 urls $ let
-                    matched $ to-calcit-data $ js/String.prototype.match.call text (new js/RegExp |https?://\S+)
+                    matched $ calcit.js/to-calcit-data $ js/String.prototype.match.call text (calcit.js/new js/RegExp |https?://\S+)
                   decode-map-as
                     if
                       match (try-decode-map-as matched Nil)
@@ -1444,7 +1444,7 @@
         'command-output! $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defn command-output! (command)
             js-cast
-              new js/Promise $ fn (resolve)
+              calcit.js/new js/Promise $ fn (resolve)
                 hint-fn $ Fn
                   Fn String $ -> Unit
                   -> Unit
@@ -1478,7 +1478,7 @@
         'current-version-marker? $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defn current-version-marker? (text)
             let
-                pattern $ js-cast (new js/RegExp |^\.{2,}$) 'app.manager/VersionPatternHost
+                pattern $ js-cast (calcit.js/new js/RegExp |^\.{2,}$) 'app.manager/VersionPatternHost
               pattern .test? text
           :examples $ []
           :ffi $ {} (:backend :js) (:target :node)
@@ -1610,9 +1610,9 @@
                 ch-remote $ command-output! "|git branch --remote --format \"%(refname:short)\""
               let
                   branches $ .to-set $ read-items
-                    decode-map-as (js-await ch-branches) 'String
-                  current $ .trim $ decode-map-as (js-await ch-current) 'String
-                  remote-branches $ read-items $ decode-map-as (js-await ch-remote) 'String
+                    decode-map-as (calcit.js/js-await ch-branches) 'String
+                  current $ .trim $ decode-map-as (calcit.js/js-await ch-current) 'String
+                  remote-branches $ read-items $ decode-map-as (calcit.js/js-await ch-remote) 'String
                 d! $ app.schema/DomainOp :repo/set-branches $ app.schema/Branches :branches branches :current current :remote-branches remote-branches :extra ({})
               , &unit
           :examples $ []
@@ -1666,10 +1666,10 @@
                 proc $ js-cast
                   cp/exec command $ js-object $ :cwd js/process.env.CWD
                   , 'app.manager/CommandProcessHost
-                stdout $ js-get proc :stdout
-                stderr $ js-get proc :stderr
+                stdout $ calcit.js/js-get proc :stdout
+                stderr $ calcit.js/js-get proc :stderr
                 pid $ .map
-                  js-nullish->option $ js-get proc :pid
+                  js-nullish->option $ calcit.js/js-get proc :pid
                   fn (value) (decode-map-as value 'Number)
               d! $ app.schema/DomainOp :process/start pid command
               listen-command-output! stdout $ fn (chunk)
@@ -1711,7 +1711,7 @@
           :code $ quote $ defn show-version (d!)
             let
                 files $ decode-map-as
-                  to-calcit-data $ fs/readdirSync |.
+                  calcit.js/to-calcit-data $ fs/readdirSync |.
                   List String
                 maybe-nimble $ first $ filter files
                   fn (x)
