@@ -23,17 +23,17 @@ try {
   assert.equal(server.address().address, '127.0.0.1');
   socket = new WebSocket('ws://127.0.0.1:' + server.address().port);
   await once(socket, 'open', { signal: AbortSignal.timeout(5000) });
-  socket.send(':: :session/remove-message $ {} (:id 42)');
-  socket.send(':: :session/remove-message $ {} (:id |valid-after-rejection)');
+  socket.send('[] :session/remove-message $ {} (:id 42)');
+  socket.send('[] :session/remove-message $ {} (:id |valid-after-rejection)');
   const deadline = Date.now() + 5000;
   while (messages.length < 2) {
     assert.ok(Date.now() < deadline, 'valid frame was not dispatched');
     await new Promise(resolve => setTimeout(resolve, 10));
   }
   assert.equal(messages.length, 2);
-  assert.equal(messages[0][0].tag.value, 'session/connect');
-  assert.equal(messages[1][0].tag.value, 'session/remove-message');
-  assert.equal(messages[1][0].extra[0], 'valid-after-rejection');
+  assert.equal(messages[0][0].tag, 'session/connect');
+  assert.equal(messages[1][0].tag, 'session/remove-message');
+  assert.equal(messages[1][0].fields[0], 'valid-after-rejection');
   assert.equal(messages[0][1], messages[1][1]);
   assert.equal(socket.readyState, WebSocket.OPEN);
   console.log('Malformed removal rejected; next valid removal dispatched on the same live socket.');
